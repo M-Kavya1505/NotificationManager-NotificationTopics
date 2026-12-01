@@ -1,178 +1,839 @@
-[]
-# Firebase Notification Manager
+# Firebase Notification Manager – Notification Topics
 
+A Python Flask-based notification management system that integrates **Firebase Cloud Messaging (FCM)** with a **MySQL database** to send push notifications to individual users, selected groups of users, and Firebase topics.
 
-## Description:
-- The Firebase Notification Manager allows users to compose and send notifications to selected users. It provides a user-friendly interface to select recipients, compose message titles, and messages. The application integrates with Firebase Cloud Messaging to deliver notifications efficiently.
+The application provides a web interface for composing notifications, managing reusable message templates, selecting recipients, sending bulk notifications, and tracking notification delivery progress.
 
-## Features:
-- Compose notifications with customizable titles and messages.
-- Select users from a list to send notifications.
-- Save notification templates for future use.
-- Monitor the progress of notification sending.
-- Search functionality to find specific users easily.
-- Select all/deselect all functionality for user lists.
+---
 
-## Tools:
-  - Visual Studio Code (VS Code)
-  - MySQL Workbench. (password must not contain @ symbol)
-  - FireBase Console
-  - POSTMAN
-  - Python
+## Table of Contents
 
-## To install all the dependencies:
-   ```
-     pip install -r requiremnts.txt
-   ```
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [System Architecture](#system-architecture)
+- [Notification Delivery Methods](#notification-delivery-methods)
+- [Database Models](#database-models)
+- [Application Workflow](#application-workflow)
+- [Prerequisites](#prerequisites)
+- [Installation and Setup](#installation-and-setup)
+- [Configuration](#configuration)
+- [Running the Application](#running-the-application)
+- [Important API Routes](#important-api-routes)
+- [Firebase Integration](#firebase-integration)
+- [Security Considerations](#security-considerations)
+- [Limitations and Future Improvements](#limitations-and-future-improvements)
 
-### Installation of Visual Studio Code (VS Code) on Windows:
+---
 
-1. Download the Installer:
-   - Go to the Visual Studio Code website.
-   - Click on the "Download for Windows" button to download the installer.
+## Project Overview
 
-2. Run the Installer:
-   - Once the installer (VSCodeSetup-*.exe) is downloaded, open it by double-clicking on the file.
-   - You might see a User Account Control prompt asking for permission to allow the app to make changes to your device.
-   - Click Yes.
+The Firebase Notification Manager is designed to simplify the process of sending push notifications to application users.
 
-3. Setup Wizard:
-   - The VS Code Setup Wizard will open.
-   - Click Next to continue.
-   - Read and accept the license agreement, then click Next.
-   - Choose the installation location (the default location is usually fine), then click Next.
-   - Select the additional tasks you want to perform. It is recommended to check:
-     - Create a desktop icon
-     - Add to PATH (requires shell restart)
-     - Register Code as an editor for supported file types
-     - Add "Open with Code" action to Windows Explorer directory context menu
-   - Click Next, then Install to begin the installation.
-     
-4. Complete Installation:
-   - Wait for the installation process to complete. Once done, click Finish.
+Instead of manually sending notifications through the Firebase Console, this project provides a centralized web application where an administrator can:
 
-### Download and Install Python:
+1. Compose a notification using a title and message.
+2. Select individual users or groups of users.
+3. Send notifications using Firebase Cloud Messaging.
+4. Send notifications to Firebase topics.
+5. Save frequently used messages as reusable templates.
+6. Monitor notification-sending progress.
+7. View notification records and delivery results.
 
-1. Visit the Python Website and Navigate to the Downloads Section
-   - First and foremost step is to open a browser and type Python Download or paste link (https://www.python.org/downloads/)
-2. Choose the Python Version
-   - Click on the version you want to download. – Prefer latest version
-3. Download the Python Installer
-   - Once the download is complete, run the installer program. On Windows, it will typically be a .exe file, on macOS, it will be a .pkg file, and on Linux, it will be a .tar.gz file.
-4. Installation process of Python
-   - Run the Python Installer for how to install Python on the Windows downloads folder
-   - Make sure to mark Add Python to PATH otherwise you will have to do it explicitly. It will start installing Python on Windows.
-   - After installation is complete click on Close. Python is installed.
-     
-### Installation of Flask on Windows:
-Flask is basically a Python module. It can work with Python only and it is a web-developing framework. It is a collection of libraries and modules. Frameworks are used for developing web platforms. Flask is such a type of web application framework. It is completely written in Python language. Unlike Django, it is only written in Python. As a new user, Flask is to be used. As it is easier to handle. As it is only written in Python, before installing Flask on the machine, Python should be installed previously.  
+The application uses Flask for the backend, MySQL for storing application data, and Firebase Admin SDK for communicating with Firebase Cloud Messaging.
 
-0. Create a python virtual environment:
-   ```
-   python -m venv .venv
-   ```
-   ```
-   .venv\Scripts\activate
-   ```
-1. Make sure that Python PIP should be installed on your OS. You can check using the below command.
-   ```
-        pip -V   (or)  pip --version
-   ```
-3. At first, open the command prompt in administrator mode. Then the following command should be run. This command will help to install Flask using Pip in Python and will take very less time to install. According to the machine configuration, a proper Flask version should be installed. Wait for some time till the process is completed. After completion of the process, Flask is completed successfully, the message will be displayed. Hence Installation is successful.
+---
 
-### Installation of POSTMAN on Windows:
-Postman is a platform for building and using APIs and helps for simplifying the steps in the APIs lifecycles to streamline collaboration for creating faster APIs. It includes various API tools to accelerate the development cycle, including the design mockups and testing documentation, etc. Postman will use it directly on a web browser or we can also download the desktop version also for convenient use. 
+## Key Features
 
-1. Visit the [https://www.postman.com](url)/ website using any web browser. 
+### 1. User-Based Push Notifications
 
-2. Click on Windows Button to download.
+- Retrieve users and their registered device information from MySQL.
+- Select users based on their user IDs or BluBoy IDs.
+- Retrieve Firebase device registration tokens.
+- Send notifications to selected users.
+- Identify users who do not have valid device tokens.
+- Track successful and unsuccessful notification attempts.
 
-3. Now click on Windows 64 – bit button.
+### 2. Topic-Based Notifications
 
-4. Now check for the executable file in downloads in your system and run it.
+- Retrieve available Firebase topic names from the database.
+- Select a topic from the web interface.
+- Compose a notification title and message.
+- Send the notification to the selected Firebase topic.
+- Record topic notification details in the database.
 
-5. Now installing process will start it takes a minute to install in the system.
+Topic-based notifications are useful when a message needs to reach a group of devices subscribed to the same Firebase topic.
 
-6. After installing the program the software opens automatically. Now you can see the interface of the software.
+### 3. Notification Templates
 
-7. Postman is successfully installed on the system and an icon is created on the desktop.
+- Create and save notification templates.
+- Store reusable notification titles and messages.
+- Fetch previously saved templates.
+- Update existing templates.
+- Reuse saved messages instead of composing them repeatedly.
 
-### Installation MySQL for Windows:
+### 4. Bulk Notification Sending
 
-1. Visit the Official MySQL Website
-   - Open your preferred web browser and navigate to the official MySQL website. Now, Simple click on first download button.
+- Send notifications to multiple users.
+- Process recipients in batches.
+- Use background threads for bulk notification operations.
+- Track sending progress through a status file.
+- Display completed-user information in the interface.
 
-2. Go to the Downloads Section
-   - On the MySQL homepage, Click on the ” No thanks, just start my download” link to proceed MySql downloading.
+### 5. User Selection and Search
 
-3. Run the Installer
-   - After MySQL downloading MySQL.exe file , go to your Downloads folder, find the file, and double-click to run the installer.
+- Search for users.
+- Select individual users.
+- Select all users.
+- Deselect all users.
+- Choose recipients using different selection methods.
 
-4.  Choose Setup Type
-    - The installer will instruct you to choose the setup type. For most users, the “Developer Default” is suitable. Click “Next” to proceed.
+### 6. Notification Tracking
 
-5. MySQL Downloading
-   - Now the downloaded components will be installed. Click “Execute” to start the installation process. MySQL will be installed on your Windows system. Then click Next to proceed
+- Store notification information in MySQL.
+- Track notification-sending results.
+- Display recipient and device information.
+- Maintain topic notification logs.
 
-6. Navigate to Few Configuration Pages
-   - Proceed to “Product Configuration” > “Type and Networking” > “Authentication Method” Pages by clicking the “Next” button.
-   
-7. Create MySQL Accounts
-   - Create a password for the MySQL root user. Ensure it’s strong and memorable. Click “Next” to proceed.
+---
 
-8. Connect To Server
-   - Enter the root password (password must not contain @ symbol), click Check. If it says “Connection succeed,” you’ve successfully connected to the server
+## Technology Stack
 
-9. Complete Installation
-   - Once the installation is complete, click “Finish.” Congratulations! MySQL is now installed on your Windows system.
-   
-10. Verify Installation
-    - To ensure a successful installation of MySQL, open the MySQL Command Line Client or MySQL Workbench, both available in your Start Menu. Log in using the root user credentials you set during installation.
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Flask | Backend web framework |
+| MySQL | Relational database |
+| SQLAlchemy | Database ORM |
+| Flask-Migrate | Database migration management |
+| Flask-Login | Login and session management |
+| Firebase Admin SDK | Firebase integration |
+| Firebase Cloud Messaging | Push notification delivery |
+| PyMySQL | MySQL connectivity through SQLAlchemy |
+| mysql-connector-python | Direct MySQL connectivity |
+| HTML | Web page structure |
+| CSS | Frontend styling |
+| JavaScript | Frontend interactions and API requests |
+| Postman | API testing |
+| MySQL Workbench | Database management |
+| Visual Studio Code | Development environment |
 
-11. Open notifier.cfg and in that change the following:
-    
-        [DEFAULT]
-        ; The default section is used when no section is specified
-        secret_key=YOUR_SECRET_KEY
-        # copy the relative path of your firebase sdk .json file
-        path_to_firebase_sdk=XYZ.json     
-        
-        [DATABASE]
-        host= # Your host name
-        user= # User name
-        password= # Password of the database
-        database= # Database name
-    
-### FireBase Setup: (Do it in web No need of installation).
-If you have a existing project directly start from step 4:
+---
 
-1. Sign in to Firebase:
-  - Go to the Firebase Console.
-  - Sign in with your Google account.
+## Project Structure
 
-2. Create a New Project:
-   - Click on the Add project button.
-   - Project name:
-     - Enter a name for your project.
-     - Click Continue.
-   - Google Analytics Setup:
-     - Select an existing Google Analytics account or create a new one.
-     - Review and configure your Google Analytics settings.
-     - Click Create project.
+The repository is organized into the following major components:
 
-3.  Configure Project Settings:
-    - Once the project is created, you will be taken to the Firebase project dashboard.
-    - Choose the platform for your app (iOS, Android, Web, or Unity). Choose WEB (</>) for our project. 
-    - Registering your app with Firebase:
-      - Add a name for the app (ex:notification)
-      - Also set up Firebase Hosting for this app (Select this option).
-      - Click on Register app.
-      - Click on Continue to Console.
- 
-       
-### How to run the project:
+```text
+NotificationManager-NotificationTopics/
+│
+├── app/
+│   ├── controllers/
+│   │   └── notification_controller.py
+│   │
+│   ├── templates/
+│   │   ├── index.html
+│   │   ├── options.html
+│   │   ├── selection.html
+│   │   └── topics.html
+│   │
+│   ├── static/
+│   │   ├── scripts.js
+│   │   ├── styles.css
+│   │   ├── styles_topic.css
+│   │   └── styles_options.css
+│   │
+│   ├── __init__.py
+│   ├── models.py
+│   └── routes.py
+│
+├── config.py
+├── notifier.cfg
+├── requirements.txt
+├── run.py
+├── .gitignore
+└── README.md
+```
 
-  - Open Terminal in Vs code and type and change to the root directory where run file is present.
-    ```
-       python run.py
-    ```
+*Note: The structure above highlights the main application files. Supporting static assets and other files may also be present in the repository.*
+
+### File Descriptions
+
+#### `run.py`
+
+The application entry point.
+
+It imports the Flask application and starts the development server.
+
+#### `config.py`
+
+Contains configuration-related logic, including Firebase credentials and database configuration.
+
+#### `notifier.cfg`
+
+Stores application configuration values, including:
+
+- Flask secret key.
+- Firebase service-account file paths.
+- MySQL host.
+- MySQL username.
+- MySQL password.
+- Database name.
+
+#### `app/__init__.py`
+
+Initializes the Flask application.
+
+Responsibilities include:
+
+- Creating the Flask application instance.
+- Loading configuration.
+- Initializing SQLAlchemy.
+- Configuring Flask-Migrate.
+- Initializing Firebase Admin SDK.
+- Configuring Flask-Login.
+- Registering application routes.
+
+#### `app/models.py`
+
+Defines the SQLAlchemy database models used by the application.
+
+These models represent users, registered devices, notification templates, notification records, and login users.
+
+#### `app/routes.py`
+
+Defines the application's Flask routes.
+
+It handles:
+
+- Login and logout.
+- Rendering application pages.
+- Fetching and saving notification templates.
+- Sending notifications.
+- Fetching notification records.
+- Fetching Firebase topics.
+- Starting bulk notification operations.
+- Tracking notification progress.
+
+#### `app/controllers/notification_controller.py`
+
+Contains the main notification-processing logic.
+
+Responsibilities include:
+
+- Retrieving device tokens.
+- Sending Firebase multicast messages.
+- Processing notifications in batches.
+- Handling missing or unsuccessful device tokens.
+- Running bulk notification tasks in background threads.
+- Retrieving Firebase topic names.
+- Logging topic notifications.
+
+#### `app/templates/`
+
+Contains the HTML templates used to render the web application.
+
+- `index.html` – Main notification interface.
+- `options.html` – Navigation between notification options.
+- `selection.html` – User selection and bulk notification interface.
+- `topics.html` – Topic-based notification interface.
+
+#### `app/static/`
+
+Contains frontend JavaScript and CSS files.
+
+- `scripts.js` – Handles user selection, searching, template operations, notification requests, and progress updates.
+- CSS files – Define the appearance and layout of the application pages.
+
+---
+
+## System Architecture
+
+The application follows a Flask-based web architecture.
+
+```text
+                  Administrator
+                       |
+                       |
+                       v
+                Web Application
+                HTML / CSS / JS
+                       |
+                       |
+                       v
+                  Flask Backend
+                       |
+             +---------+----------+
+             |                    |
+             v                    v
+        MySQL Database       Firebase Admin SDK
+             |                    |
+             |                    v
+             |              Firebase Cloud
+             |              Messaging (FCM)
+             |                    |
+             v                    v
+       User and Device       Push Notifications
+          Records              to Devices
+```
+
+### Main Components
+
+**Frontend Layer**
+
+Provides the interface for composing messages, selecting recipients, managing templates, and viewing notification progress.
+
+**Backend Layer**
+
+Uses Flask routes to receive frontend requests, validate input, interact with the database, and trigger notification operations.
+
+**Database Layer**
+
+Stores user information, device registration tokens, notification templates, notification records, and login information.
+
+**Firebase Layer**
+
+Uses Firebase Admin SDK to send push notifications to device registration tokens or subscribed Firebase topics.
+
+---
+
+## Notification Delivery Methods
+
+This project supports two major notification delivery approaches.
+
+### 1. Device Token-Based Notifications
+
+In this approach, notifications are sent directly to selected users through their Firebase device registration tokens.
+
+The workflow is:
+
+1. The administrator selects users.
+2. The backend receives the selected user identifiers.
+3. The application queries the `users` and `user_devices` tables.
+4. Firebase device tokens are retrieved.
+5. The backend creates a Firebase multicast message.
+6. Firebase Cloud Messaging processes the message.
+7. The application records successful and failed delivery attempts.
+
+The application also identifies users who do not have registered device tokens.
+
+This approach is useful when notifications need to be sent to specific users or selected groups.
+
+### 2. Topic-Based Notifications
+
+Firebase topics allow multiple devices to receive the same notification through a shared topic subscription.
+
+The workflow is:
+
+1. The frontend requests the available topic names.
+2. The backend retrieves topic names from the MySQL `Topics` table.
+3. The administrator selects a topic.
+4. The administrator enters the notification title and message.
+5. The frontend sends the information to the Flask backend.
+6. The backend creates a Firebase notification message.
+7. Firebase Admin SDK sends the message to the selected topic.
+8. The application logs the notification details.
+
+**Important:** Storing a topic name in the MySQL database does not automatically subscribe devices to that Firebase topic. Device subscription must be implemented separately, typically through the Firebase client SDK or Firebase Admin SDK topic-management APIs.
+
+---
+
+## Database Models
+
+The application defines the following major SQLAlchemy models.
+
+### 1. User
+
+Represents application users.
+
+Important fields include:
+
+- `user_id` – Unique user identifier.
+- `player_name` – User or player name.
+- `bluboy_id` – BluBoy identifier associated with the user.
+
+### 2. UserDevice
+
+Stores device information associated with users.
+
+Important fields include:
+
+- `device_id` – Unique device identifier.
+- `user_id` – Associated user identifier.
+- `auth_key` – Authentication-related device information.
+- `socket_id` – Device socket identifier.
+- `device_token` – Firebase registration token.
+- `device_type` – Device platform indicator.
+- `device_name` – Device name.
+- `device_unique_id` – Unique device identifier.
+- `app_version` – Application version.
+- `is_root` – Root-device indicator.
+- `ip_address` – Device IP address.
+- Timestamp fields.
+
+The `device_token` field is particularly important because it is used to deliver device-targeted notifications.
+
+### 3. Templates
+
+Stores reusable notification messages.
+
+Important fields:
+
+- `title` – Template title.
+- `message` – Template message.
+
+### 4. Notification
+
+Stores notification records.
+
+Important fields:
+
+- `notification_id` – Unique notification identifier.
+- `title` – Notification title.
+- `message` – Notification message.
+- `users` – JSON data representing recipients.
+- `sender` – User who initiated the notification.
+- `timestamp` – Notification creation time.
+
+### 5. LoginUser
+
+Stores application login information.
+
+Important fields:
+
+- `id` – Unique record identifier.
+- `username` – Login username.
+- `password` – Stored password value.
+
+The project also interacts with database tables such as `Topics`, `TopicsLogs`, and `Uninstalled` through its notification controller.
+
+---
+
+## Application Workflow
+
+### User-Based Notification Workflow
+
+```text
+Administrator Login
+        |
+        v
+Open Notification Interface
+        |
+        v
+Select Users
+        |
+        v
+Enter Notification Title
+        |
+        v
+Enter Notification Message
+        |
+        v
+Submit Notification
+        |
+        v
+Flask Backend
+        |
+        v
+Retrieve Device Tokens
+        |
+        v
+Send Firebase Notifications
+        |
+        v
+Process Delivery Results
+        |
+        v
+Display Success / Failure Information
+```
+
+### Topic-Based Notification Workflow
+
+```text
+Open Topic Notification Page
+        |
+        v
+Fetch Available Topics
+        |
+        v
+Select Topic
+        |
+        v
+Enter Title and Message
+        |
+        v
+Submit Request
+        |
+        v
+Flask Backend
+        |
+        v
+Create Firebase Topic Message
+        |
+        v
+Send Through Firebase Cloud Messaging
+        |
+        v
+Log Notification Details
+        |
+        v
+Return Response to Frontend
+```
+
+### Template Management Workflow
+
+```text
+Create Notification
+        |
+        v
+Save Template
+        |
+        v
+Store in MySQL
+        |
+        v
+Fetch Saved Templates
+        |
+        v
+Select Template
+        |
+        v
+Reuse Notification Content
+```
+
+---
+
+## Prerequisites
+
+Before running the project, make sure the following are installed and configured:
+
+1. Python 3.
+2. MySQL Server.
+3. MySQL Workbench (recommended for database management).
+4. Firebase project with Firebase Cloud Messaging enabled.
+5. Firebase Admin SDK service-account credentials.
+6. Git.
+7. Postman (optional, for API testing).
+
+You will also need access to a MySQL database containing the tables expected by the application.
+
+---
+
+## Installation and Setup
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/M-Kavya1505/NotificationManager-NotificationTopics.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd NotificationManager-NotificationTopics
+```
+
+### Step 2: Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate it.
+
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+**Linux / macOS:**
+
+```bash
+source venv/bin/activate
+```
+
+### Step 3: Install Dependencies
+
+Install the required Python packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+The application uses Flask, Firebase Admin SDK, SQLAlchemy, Flask-Migrate, Flask-Login, PyMySQL, and MySQL Connector.
+
+The notification controller also imports `pytz`. If it is not already installed, install it using:
+
+```bash
+pip install pytz
+```
+
+Consider adding `pytz` to `requirements.txt` so that it is installed automatically for future setups.
+
+### Step 4: Configure MySQL
+
+1. Start your MySQL server.
+2. Create the database required by the application.
+3. Configure the database connection values in `notifier.cfg`.
+4. Ensure the database contains the tables expected by the application.
+
+The database configuration includes:
+
+- Host
+- Username
+- Password
+- Database name
+
+The application also uses tables such as `users`, `user_devices`, `Topics`, `TopicsLogs`, and `Uninstalled`.
+
+Make sure the database schema is compatible with the SQLAlchemy models and queries used by the application.
+
+### Step 5: Configure Firebase
+
+1. Open the Firebase Console.
+2. Select the Firebase project.
+3. Navigate to Project Settings.
+4. Open the Service Accounts section.
+5. Generate a Firebase Admin SDK service-account private key.
+6. Store the downloaded JSON file securely.
+7. Configure the correct credential-file path in the application.
+
+The Firebase Admin SDK credentials are required for sending notifications.
+
+Do not upload the actual service-account JSON file to GitHub.
+
+### Step 6: Configure Application Settings
+
+Update `notifier.cfg` with your local configuration.
+
+Example structure:
+
+```ini
+[DEFAULT]
+secret_key = YOUR_SECRET_KEY
+path_to_firebase_sdk = PATH_TO_FIREBASE_SERVICE_ACCOUNT.json
+path_to_firebase_app_sdk = PATH_TO_FIREBASE_SERVICE_ACCOUNT.json
+
+[DATABASE]
+host = localhost
+user = YOUR_MYSQL_USERNAME
+password = YOUR_MYSQL_PASSWORD
+database = YOUR_DATABASE_NAME
+```
+
+Replace the placeholder values with your local configuration.
+
+**Configuration note:** Check `config.py` and `app/__init__.py` to ensure Firebase initialization uses the configured credential path consistently. The current configuration code should be reviewed because `config.py` contains a hard-coded credential path rather than consistently using the configured path.
+
+---
+
+## Running the Application
+
+After completing the configuration, run:
+
+```bash
+python run.py
+```
+
+The application starts the Flask development server.
+
+The current entry point uses:
+
+```python
+app.run(host="0.0.0.0", debug=True)
+```
+
+Open the application in your browser using the appropriate host and port shown in the terminal.
+
+For local development, the default Flask port is generally `5000`.
+
+```text
+http://127.0.0.1:5000/
+```
+
+The application will display the login page if authentication is required.
+
+**Note:** Debug mode is intended only for local development. Do not expose the Flask debug server to the public internet.
+
+---
+
+## Important API Routes
+
+The application exposes several Flask routes.
+
+| Route | Method | Purpose |
+|---|---|---|
+| `/` | GET | Main application entry point |
+| `/login` | GET / POST | User authentication |
+| `/logout` | GET | Logout and clear session |
+| `/selection` | GET | User selection interface |
+| `/option` | GET | Notification options page |
+| `/topic` | GET | Topic notification interface |
+| `/templatesfetchfromdb` | GET | Retrieve saved templates |
+| `/pushtemplatetodb` | POST | Save or update a template |
+| `/pushnotificationtodb` | POST | Send notifications to selected users |
+| `/notificationsfetchfromdb` | GET | Retrieve notification records |
+| `/get_topics` | GET | Retrieve available Firebase topic names |
+| `/send_notification` | POST | Send a notification to a Firebase topic |
+| `/selecteduser` | GET | Retrieve selected-user information |
+| `/test/start` | POST | Start a bulk notification operation |
+| `/pushbluboy` | POST | Start notification sending using BluBoy IDs |
+| `/pushuserid` | POST | Start notification sending using user IDs |
+| `/test/fetch_completed_users` | GET | Fetch bulk-sending progress information |
+| `/test/start-sending` | POST | Start notification sending |
+| `/test/tracker` | GET | Retrieve user and device counts |
+| `/testPush` | POST | Trigger a notification test operation |
+
+The exact request payloads and response formats should be checked in `app/routes.py` before integrating these endpoints with another application.
+
+---
+
+## Firebase Integration
+
+The project uses the Firebase Admin SDK to communicate with Firebase Cloud Messaging.
+
+Two important Firebase messaging approaches are used.
+
+### Multicast Messaging
+
+Multicast messaging is used when notifications need to be sent to multiple individual device registration tokens.
+
+The application retrieves device tokens from the database and constructs a Firebase multicast message.
+
+This is useful for sending notifications to selected users without requiring them to belong to a common Firebase topic.
+
+### Topic Messaging
+
+Topic messaging sends a notification to devices subscribed to a particular Firebase topic.
+
+The application creates a Firebase message containing:
+
+- Notification title.
+- Notification body.
+- Topic name.
+
+Firebase then handles message delivery to subscribed devices.
+
+### Important Difference
+
+| Device Token Messaging | Topic Messaging |
+|---|---|
+| Uses individual device registration tokens | Uses a Firebase topic name |
+| Suitable for selected users | Suitable for groups of subscribed devices |
+| Retrieves tokens from MySQL | Uses Firebase topic subscriptions |
+| Supports recipient-specific selection | Sends to all devices subscribed to the topic |
+
+---
+
+## Security Considerations
+
+Since this application handles user information, database credentials, Firebase credentials, and notification delivery, security is important.
+
+### 1. Protect Firebase Credentials
+
+Never commit Firebase service-account JSON files to GitHub.
+
+If a real private key has already been committed, revoke or rotate it through Google Cloud/Firebase and remove the exposed credential from the repository history as appropriate.
+
+### 2. Protect Database Credentials
+
+Do not store real MySQL passwords in publicly accessible configuration files.
+
+Use environment variables or a secure secret-management solution for production deployments.
+
+### 3. Use Secure Password Storage
+
+The current login implementation compares the submitted password directly with the stored password.
+
+For a production application, passwords should be stored using a secure password-hashing algorithm such as Werkzeug's password hashing utilities.
+
+Never store plaintext passwords.
+
+### 4. Disable Debug Mode in Production
+
+The Flask application currently enables debug mode.
+
+For production, disable debug mode and deploy using a production-ready WSGI server.
+
+### 5. Protect Notification Endpoints
+
+Ensure that all routes capable of sending notifications verify that the requesting user is authenticated and authorized.
+
+A notification-sending endpoint should not be publicly accessible.
+
+### 6. Validate User Input
+
+Validate notification titles, messages, recipient identifiers, and topic names before processing requests.
+
+---
+
+## Limitations and Future Improvements
+
+The project provides a foundation for managing Firebase notifications. The following improvements could make it more reliable, secure, and scalable.
+
+### Security Improvements
+
+- Implement password hashing.
+- Use environment variables for sensitive configuration.
+- Remove hard-coded Firebase credential paths.
+- Add authorization checks to all notification-related routes.
+- Disable debug mode in production.
+
+### Notification Improvements
+
+- Add scheduled notification delivery.
+- Implement retry handling for temporary Firebase failures.
+- Add more detailed delivery-status reporting.
+- Support notification priority and additional FCM message options.
+- Add validation for Firebase topic names.
+
+### Scalability Improvements
+
+- Replace background threads with a dedicated task queue such as Celery or RQ.
+- Use Redis or another suitable backend for task management.
+- Store notification progress in the database instead of relying on a shared text file.
+- Add pagination for large user lists.
+- Improve batch processing and error recovery.
+
+### Monitoring Improvements
+
+- Maintain detailed notification logs.
+- Track success and failure counts.
+- Store failed device tokens for investigation.
+- Provide a dashboard for notification history.
+- Add filtering and searching for previous notification records.
+
+---
+
+## Learning Outcomes
+
+This project demonstrates practical implementation of:
+
+- Flask application development.
+- REST-style backend endpoints.
+- MySQL database integration.
+- SQLAlchemy ORM and database models.
+- Firebase Admin SDK integration.
+- Firebase Cloud Messaging.
+- Device-token-based push notifications.
+- Firebase topic-based messaging.
+- Bulk notification processing.
+- Background thread execution.
+- Frontend and backend communication using JavaScript Fetch API.
+- Session-based authentication.
+- Notification logging and progress tracking.
+
+---
+
+## Conclusion
+
+The Firebase Notification Manager provides a centralized interface for sending and managing push notifications through Firebase Cloud Messaging.
+
+By combining Flask, MySQL, JavaScript, and Firebase Admin SDK, the application supports both individual user-based notifications and topic-based notifications.
+
+It also includes reusable notification templates, recipient selection, bulk notification processing, and progress tracking.
+
+The project serves as a practical example of integrating a Python web application with Firebase Cloud Messaging to build a notification management system.
